@@ -1,6 +1,6 @@
 # Wearable Posture Sensing — Technical notes
 
-[简体中文](technical-notes.zh-CN.md) · [English](technical-notes.en.md) · [日本語](technical-notes.ja.md) · [Overview](../README_EN.md)
+[简体中文](technical-notes.zh-CN.md) · [English](technical-notes.en.md) · [日本語](technical-notes.ja.md) · [Overview](../README.md)
 
 <a id="versions"></a>
 
