@@ -31,7 +31,7 @@ flowchart LR
 - LED and page share absolute pitch >30° or roll >35°; invalid samples turn the LED off and show unavailable data.
 - Active-low GPIO2 PWM with clamped state and reset on mode changes; 25 ms normal steps and 50 ms alert toggles.
 - AP+STA, HTTP dashboard, and validity/sample-age JSON; polling waits 200 ms after completion and clears healthy status on failure.
-- Valid TCP samples are attempted at least 100 ms apart, with 2 s reconnect backoff; a Python receiver is included.
+- Valid TCP samples are attempted at least 100 ms apart, with 2 s reconnect backoff; a Python receiver is included. The receiver releases the connection after 6 s without a valid frame.
 
 ## Garment prototype
 

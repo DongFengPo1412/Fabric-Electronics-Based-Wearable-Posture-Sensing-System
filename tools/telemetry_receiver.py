@@ -3,6 +3,9 @@ import argparse
 import math
 import re
 import socket
+import time
+
+IDLE_SECONDS = 6.0
 
 PACKET=re.compile(r'PKT:P=([-+\d.eE]+),R=([-+\d.eE]+),A=([-+\d.eE]+)')
 
@@ -25,24 +28,38 @@ def serve(bind,port):
         while True:
             client,address=listener.accept()
             with client:
-                client.settimeout(2);buffer=b''
+                deadline = time.monotonic() + IDLE_SECONDS
+                buffer = b''
                 print('Connected:',address)
                 while True:
-                    try:data=client.recv(512)
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        print('Closing idle connection:', address)
+                        break
+                    try:
+                        client.settimeout(min(2.0, remaining))
+                        data = client.recv(512)
                     except socket.timeout:
-                        print('No new sample for 2 s');continue
+                        continue
                     except OSError:
                         break
                     if not data:break
                     buffer+=data
+                    close_client = False
                     while b'\n' in buffer:
                         raw,buffer=buffer.split(b'\n',1)
                         try:packet=parse_packet(raw.rstrip(b'\r').decode('ascii'))
                         except (ValueError,UnicodeError) as exc:print('Rejected:',exc);continue
+                        deadline = time.monotonic() + IDLE_SECONDS
                         print(packet)
                         if packet.get('type')=='greeting':
-                            try:client.sendall(b'Greeting accepted\n')
-                            except OSError:break
+                            try:
+                                client.sendall(b'Greeting accepted\n')
+                            except OSError:
+                                close_client = True
+                                break
+                    if close_client:
+                        break
                     if len(buffer)>256:
                         print('Closing peer with an oversized unterminated frame');break
 
