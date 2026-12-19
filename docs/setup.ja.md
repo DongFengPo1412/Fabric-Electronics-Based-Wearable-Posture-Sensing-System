@@ -16,7 +16,7 @@ arduino-cli compile --fqbn esp8266:esp8266:generic ./wearable_posture_node
 
 ## 端子と実機条件
 
-GPIO4=SDA、GPIO5=SCL、MPU6050 は 0x68、GPIO2 は負論理 LED、全スケッチのシリアルは 115200 baud です。電源、共通 GND、電圧、AD0、Flash/書き込み方式、GPIO2 の起動条件を実基板で確認してください。
+統合版は GPIO4 を SDA、GPIO5 を SCL に使用し、MPU6050 のアドレスは 0x68 です。GPIO2 はアクティブローの LED を駆動します。統合版と TCP/IMU のサンプルは 115200 baud でログを出力します。Blink と PWM のサンプルにはシリアル出力がありません。電源、共通 GND、電圧、AD0、Flash/書き込み方式、GPIO2 の起動条件を実基板で確認してください。
 
 <a id="operation"></a>
 

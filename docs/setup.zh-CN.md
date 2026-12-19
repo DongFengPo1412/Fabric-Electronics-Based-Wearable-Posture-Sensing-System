@@ -16,7 +16,7 @@ arduino-cli compile --fqbn esp8266:esp8266:generic ./wearable_posture_node
 
 ## 引脚与实物条件
 
-GPIO4=SDA、GPIO5=SCL，MPU6050 地址 0x68；GPIO2 为低有效 LED，所有程序串口 115200。供电、共地、电平、AD0、实际 Flash/烧录方式和 GPIO2 启动电平需按实板确认。
+综合版使用 GPIO4（SDA）、GPIO5（SCL），MPU6050 地址为 0x68，GPIO2 驱动低电平点亮的 LED。综合版与 TCP/IMU 示例的串口波特率为 115200，Blink 和 PWM 示例没有串口输出。供电、共地、电平、AD0、实际 Flash/烧录方式和 GPIO2 启动电平需按实板确认。
 
 <a id="operation"></a>
 

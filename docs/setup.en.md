@@ -16,7 +16,7 @@ arduino-cli compile --fqbn esp8266:esp8266:generic ./wearable_posture_node
 
 ## Pins and physical requirements
 
-GPIO4=SDA, GPIO5=SCL; MPU6050 address 0x68; GPIO2 is active-low LED; all sketches log at 115200 baud. Verify power, common ground, logic levels, AD0, actual flash/upload settings, and GPIO2 boot levels against the carrier.
+The integrated firmware uses GPIO4 for SDA, GPIO5 for SCL, address 0x68 for the MPU6050, and GPIO2 for the active-low LED. The integrated sketch and TCP/IMU example log at 115200 baud. The Blink and PWM examples have no serial output. Verify power, common ground, logic levels, AD0, flash/upload settings, and GPIO2 boot levels against the carrier.
 
 <a id="operation"></a>
 
