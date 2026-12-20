@@ -14,7 +14,7 @@ The integrated sketch first appears in `a353b67` on 2026-09-15, which does not e
 
 `updateKinematics()` checks a 14-byte read from `ACCEL_XOUT_H`, extracting accelerometer and gyro values. Only acceleration enters the equations below; 16384 LSB/g matches the library initialization at ±2g. There is no offset calibration, fusion, DMP/FIFO, velocity, or trajectory reconstruction. Magnitude includes gravity, not integrated energy; dynamic acceleration and mounting affect tilt.
 
-GPIO4/5 software TWI requests 400 kHz, with a 20000 µs clock-stretch limit and a 20 ms read-timeout argument; these are not hard real-time guarantees. Failed reads invalidate the sample and trigger initialization retries every 2 s. Finite values and magnitude >0.05g are required; an all-zero read is not treated as a healthy posture.
+GPIO4/5 software TWI requests 400 kHz, with a 20000 µs clock-stretch limit and a 20 ms read-timeout argument; these are not hard real-time guarantees. Failed reads invalidate the sample and trigger initialization retries every 2 s. Finite values and magnitude >0.05g are required; an all-zero read is not treated as a healthy posture. A full-length read can still be invalid. After 2 s of consecutive invalid samples, the node retries initialization on the next loop. A valid sample clears the timer.
 
 ```math
 \theta=\mathrm{atan2}(-a_x,\sqrt{a_y^2+a_z^2})\frac{180}{\pi},\quad

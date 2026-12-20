@@ -24,5 +24,14 @@ extern "C" int run_tests() {
     if(jitter.Update(3060,true,true)!=0 || jitter.Update(3061,false,true)!=0 ||
        jitter.Update(3085,false,true)!=5)return 10;
     if(jitter.Update(3086,false,false)!=1023)return 11;
+    Posture::InvalidSamples samples;
+    if(samples.RetryDue(0, false) || samples.RetryDue(1999, false))return 12;
+    if(samples.RetryDue(2000, true) || samples.RetryDue(2001, false))return 13;
+    if(samples.RetryDue(4000, false) || !samples.RetryDue(4001, false))return 14;
+    if(samples.RetryDue(4002, false) || samples.RetryDue(6001, false))return 15;
+    samples.Reset(); // A short read starts its own retry interval.
+    if(samples.RetryDue(6002, false))return 16;
+    samples.Reset();
+    if(samples.RetryDue(0xfffffff0u, false) || !samples.RetryDue(1984, false))return 17;
     return 0;
 }

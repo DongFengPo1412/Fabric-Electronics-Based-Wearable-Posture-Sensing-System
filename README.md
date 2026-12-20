@@ -27,7 +27,7 @@ flowchart LR
 
 ## Implemented software
 
-- GPIO4/5 software TWI requests 400 kHz; checked 14-byte IMU reads and 2 s recovery retries.
+- GPIO4/5 software TWI requests 400 kHz. The IMU retries initialization 2 s after a failed 14-byte read or after 2 s of consecutive invalid samples.
 - LED and page share absolute pitch >30° or roll >35°; invalid samples turn the LED off and show unavailable data.
 - Active-low GPIO2 PWM steps every 25 ms normally and toggles every 50 ms in alert mode. Crossing a threshold preserves the timer. Invalid samples turn the LED off immediately.
 - AP+STA, HTTP dashboard, and validity/sample-age JSON; polling resumes 200 ms after completion. The page clears readings on failure or when sample age plus request time reaches 1,000 ms.

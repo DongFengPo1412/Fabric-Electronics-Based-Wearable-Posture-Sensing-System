@@ -10,6 +10,28 @@ inline bool IsAbnormal(float pitch, float roll) {
            (fabsf(pitch) > kPitchThreshold || fabsf(roll) > kRollThreshold);
 }
 
+// Give short periods of low acceleration time to recover without resetting the IMU.
+constexpr uint32_t kImuRetryMs = 2000;
+class InvalidSamples {
+    bool active_ = false;
+    uint32_t since_ = 0;
+public:
+    void Reset() { active_ = false; }
+
+    bool RetryDue(uint32_t now, bool valid) {
+        if (valid) {
+            Reset();
+        } else if (!active_) {
+            active_ = true;
+            since_ = now;
+        } else if (uint32_t(now - since_) >= kImuRetryMs) {
+            Reset();
+            return true;
+        }
+        return false;
+    }
+};
+
 // GPIO2 is active low. Invalid samples keep the indicator off rather than
 // presenting an old sample as a normal posture. Intervals are nominal targets.
 class Feedback {

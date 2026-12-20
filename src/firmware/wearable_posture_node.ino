@@ -39,6 +39,7 @@ float accel_magnitude = 1.0f; // in g units
 bool posture_abnormal = false;
 
 Posture::Feedback feedback;
+Posture::InvalidSamples invalid_samples;
 bool imu_available = false, sample_valid = false;
 unsigned long last_imu_attempt = 0, last_sample_ms = 0;
 unsigned long last_telemetry_send = 0, last_tcp_attempt = 0;
@@ -138,7 +139,7 @@ void handleApiData() {
 // ================= Kinematic Computation =================
 void updateKinematics() {
   if (!imu_available) {
-    if (millis() - last_imu_attempt < 2000) return;
+    if (millis() - last_imu_attempt < Posture::kImuRetryMs) return;
     last_imu_attempt = millis();
     mpu.initialize(); imu_available = mpu.testConnection();
     if (!imu_available) return;
@@ -146,6 +147,7 @@ void updateKinematics() {
   uint8_t bytes[14];
   if (I2Cdev::readBytes(IMU_ADDRESS, MPU6050_RA_ACCEL_XOUT_H, 14, bytes, 20) != 14) {
     imu_available = sample_valid = posture_abnormal = false;
+    invalid_samples.Reset();
     last_imu_attempt = millis(); return;
   }
   raw_ax = (int16_t)(((uint16_t)bytes[0] << 8) | bytes[1]);
@@ -168,7 +170,10 @@ void updateKinematics() {
 
   sample_valid = isfinite(pitch) && isfinite(roll) && isfinite(accel_magnitude) && accel_magnitude > 0.05f;
   posture_abnormal = sample_valid && Posture::IsAbnormal(pitch, roll);
-  if (sample_valid) last_sample_ms = millis();
+  const unsigned long now = millis();
+  if (sample_valid) last_sample_ms = now;
+  // A full-length read can still contain no usable acceleration.
+  if (invalid_samples.RetryDue(now, sample_valid)) imu_available = false;
 }
 
 // ================= Biofeedback Controller =================
