@@ -78,7 +78,9 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
     <div id="posture-badge" class="badge badge-alert">WAITING FOR DATA</div>
   </div>
   <script>
+    let expiry;
     function unavailable(message) {
+      clearTimeout(expiry);
       for (const id of ['pitch', 'roll', 'accel']) document.getElementById(id).innerText = '--';
       const badge = document.getElementById('posture-badge');
       badge.className = 'badge badge-alert'; badge.innerText = message;
@@ -87,12 +89,18 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
       const abort = new AbortController();
       const timeout = setTimeout(() => abort.abort(), 1500);
       try {
-        const response = await fetch('/api/data', {signal: abort.signal});
+        const started = performance.now();
+        const response = await fetch('/api/data', {signal: abort.signal, cache: 'no-store'});
         if (!response.ok) throw new Error('HTTP error');
         const d = await response.json();
-        if (!d.valid || ![d.pitch,d.roll,d.accel].every(Number.isFinite) || d.age_ms > 1000) {
+        // Budget the whole request time so a delayed response cannot renew stale data.
+        const remaining = 1000 - d.age_ms - (performance.now() - started);
+        if (!d.valid || ![d.pitch,d.roll,d.accel,d.age_ms].every(Number.isFinite) ||
+            d.age_ms < 0 || remaining <= 0) {
           unavailable('IMU: DATA UNAVAILABLE');
         } else {
+          clearTimeout(expiry);
+          expiry = setTimeout(() => unavailable('IMU: DATA UNAVAILABLE'), remaining);
           document.getElementById('pitch').innerText = d.pitch.toFixed(1) + '°';
           document.getElementById('roll').innerText = d.roll.toFixed(1) + '°';
           document.getElementById('accel').innerText = d.accel.toFixed(2) + ' g';

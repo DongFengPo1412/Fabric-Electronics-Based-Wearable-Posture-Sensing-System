@@ -30,7 +30,7 @@ flowchart LR
 - GPIO4/5 software TWI requests 400 kHz; checked 14-byte IMU reads and 2 s recovery retries.
 - LED and page share absolute pitch >30° or roll >35°; invalid samples turn the LED off and show unavailable data.
 - Active-low GPIO2 PWM steps every 25 ms normally and toggles every 50 ms in alert mode. Crossing a threshold preserves the timer. Invalid samples turn the LED off immediately.
-- AP+STA, HTTP dashboard, and validity/sample-age JSON; polling waits 200 ms after completion and clears healthy status on failure.
+- AP+STA, HTTP dashboard, and validity/sample-age JSON; polling resumes 200 ms after completion. The page clears readings on failure or when sample age plus request time reaches 1,000 ms.
 - The node attempts TCP transmission only for valid samples, with at least 100 ms between attempts and a 2 s reconnect backoff. The Python receiver closes the connection after 6 s without a valid frame.
 
 ## Garment prototype
