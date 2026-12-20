@@ -29,7 +29,7 @@ GPIO4/5 software TWI requests 400 kHz, with a 20000 µs clock-stretch limit and 
 
 ## Thresholds, PWM, and timing
 
-`posture_logic.h` shares `abs(pitch)>30 || abs(roll)>35` between LED and API; equality does not alert. Invalid data turns the LED off. Mode changes reset PWM, intensity is clamped to 0–1023, and GPIO2 receives `1023-intensity`. Normal steps are ±5 every 25 ms, forming a linear triangular ramp. Alert toggles every 50 ms, ideally a 100 ms complete cycle (10 Hz). These are source targets affected by network and loop work, without sine/Gamma control, hysteresis, or a persistence criterion.
+`posture_logic.h` shares `abs(pitch)>30 || abs(roll)>35` between LED and API; equality does not alert. Invalid data turns the LED off. Valid mode changes preserve brightness and elapsed time until the next update, so threshold jitter cannot keep restarting the timer. Intensity is clamped to 0–1023, and GPIO2 receives `1023-intensity`. Normal steps are ±5 every 25 ms, forming a linear triangular ramp. Alert toggles every 50 ms, ideally a 100 ms complete cycle (10 Hz). These are source targets affected by network and loop work, without sine/Gamma control, hysteresis, or a persistence criterion.
 
 <a id="network"></a>
 

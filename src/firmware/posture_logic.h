@@ -15,23 +15,27 @@ inline bool IsAbnormal(float pitch, float roll) {
 class Feedback {
     int intensity_ = 0, step_ = 5;
     uint32_t last_ = 0;
-    bool started_ = false, alert_ = false;
+    bool started_ = false;
 public:
     int Update(uint32_t now, bool abnormal, bool valid) {
         if (!valid) {
             started_ = false; intensity_ = 0; last_ = now;
             return 1023;
         }
-        if (!started_ || alert_ != abnormal) {
-            started_ = true; alert_ = abnormal;
+        if (!started_) {
+            started_ = true;
             intensity_ = 0; step_ = 5; last_ = now;
             return 1023;
         }
-        uint32_t interval = alert_ ? 50 : 25;
+        // Keep the last output and timer across valid threshold crossings.
+        // Restarting here would hold the LED off under rapid jitter.
+        uint32_t interval = abnormal ? 50 : 25;
         if (uint32_t(now - last_) < interval) return 1023 - intensity_;
         last_ = now;
-        if (alert_) intensity_ = intensity_ == 0 ? 1023 : 0;
-        else {
+        if (abnormal) {
+            intensity_ = intensity_ == 1023 ? 0 : 1023;
+            step_ = intensity_ == 1023 ? -5 : 5;
+        } else {
             intensity_ += step_;
             if (intensity_ >= 1023) { intensity_ = 1023; step_ = -5; }
             else if (intensity_ <= 0) { intensity_ = 0; step_ = 5; }
