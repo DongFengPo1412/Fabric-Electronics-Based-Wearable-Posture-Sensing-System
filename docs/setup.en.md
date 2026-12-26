@@ -35,6 +35,8 @@ python -m unittest discover -s tests -p "test_*.py"
 
 ## Verification and next steps
 
-This maintenance compiled four separate sketches and passed seven feedback, seven embedded-page mock, and three Python-parser cases. Browser JSON was simulated and builds used public configuration. No flashing or physical network test was performed.
+On 2026-10-23, four sketches compiled separately and seven feedback, seven dashboard simulation and three Python parser cases passed. Browser JSON was simulated and builds used public configuration. No flashing or physical network test was performed.
+
+The current [receiver tests](../tests/test_telemetry.py) cover three parsing cases and one idle connection timeout and reconnect case.
 
 Angle error, dynamic interference, mounting, actual PWM timing, reconnection, power, and prolonged wear remain unmeasured. Earlier ±1°, <15 ms, washability, production, and 50 Hz streaming claims lack evidence. Calibration and physical timing measurements precede fusion research.
